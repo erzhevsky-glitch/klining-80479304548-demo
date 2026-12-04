@@ -98,13 +98,6 @@
   if (calc) {
     const per = JSON.parse(calc.dataset.per || "{}"); // { "canvas": "area" } – цена варианта умножается на значение поля area
     const totalEl = calc.querySelector("[data-s-total]");
-    let shown = 0;
-    const animateTo = (v) => {
-      if (reduce) { totalEl.textContent = rub(v); shown = v; return; }
-      const from = shown, t0 = performance.now();
-      const step = (t) => { const k = Math.min(1, (t - t0) / 280); totalEl.textContent = rub(from + (v - from) * k); if (k < 1) requestAnimationFrame(step); else shown = v; };
-      requestAnimationFrame(step);
-    };
     const val = (id) => { const el = calc.querySelector(`input[type=range][name="${id}"]`); return el ? +el.value : 1; };
     const update = () => {
       let total = +calc.dataset.base || 0; const picks = [];
@@ -124,7 +117,7 @@
       });
       const min = +calc.dataset.min || 0; let minNote = "";
       if (min && total < min) { total = min; minNote = " (" + calc.dataset.minNote + ")"; }
-      animateTo(total);
+      totalEl.textContent = total > 0 ? rub(total) : "Уточнить";
       setMessage(calc.dataset.message.replace("{выбор}", picks.join(", ")).replace("{итого}", rub(total) + minNote));
     };
     calc.addEventListener("input", update); calc.addEventListener("change", update); update();
